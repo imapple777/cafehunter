@@ -132,11 +132,14 @@
 
                     <form id="join-form" novalidate>
                         <h3 id="join-form-title">線上登記</h3>
-                        <label for="party-size">用餐人數</label>
-                        <input id="party-size" type="number" min="1" max="24" value="2" required>
+                       <label for="party-size">用餐人數</label>
+                        <div class="party-stepper">
+                            <button id="party-minus" class="stepper-btn" type="button" aria-label="減少用餐人數">−</button>
+                            <input id="party-size" type="number" min="1" max="24" value="2" required>
+                            <button id="party-plus" class="stepper-btn" type="button" aria-label="增加用餐人數">＋</button>
+                        </div>
                         <p id="party-hint" class="form-note muted"></p>
                         <p id="party-error" class="field-error" role="alert"></p>
-
                         <label for="contact-name">聯絡姓名</label>
                         <input id="contact-name" type="text" required>
 
@@ -226,6 +229,16 @@
             <div class="modal-actions">
                 <button id="modal-stay-btn" class="quiet" type="button">留在目前頁面</button>
                 <button id="modal-goto-btn" class="primary-coffee-btn" type="button">前往我的候位</button>
+            </div>
+        </div>
+    </dialog>
+    <!-- 會員資料儲存成功彈窗 -->
+    <dialog id="profile-saved-modal" aria-labelledby="profile-modal-title">
+        <div class="modal-body">
+            <h2 id="profile-modal-title">會員資料已儲存！</h2>
+            <p id="profile-modal-desc">您的聯絡姓名與電話已更新，下次登記候位時將自動帶入。</p>
+            <div class="modal-actions">
+                <button id="profile-modal-ok-btn" class="primary-coffee-btn" type="button">知道了</button>
             </div>
         </div>
     </dialog>
