@@ -508,17 +508,6 @@
         }
     });
 
-    for (const [selector, full] of [["#simulate-full", true], ["#simulate-open", false]]) {
-        $(selector).addEventListener("click", () => {
-            if (!currentCafe) return;
-            const cafe = currentCafe;
-            if (commit(() => demo.setSeats(cafe.id, capacity(cafe), full ? 0 : Math.min(4, capacity(cafe))))) {
-                renderDetail(cafe);
-                notify(full ? "已切換為客滿狀態，可測試登記線上候位。" : "已切換為有空位狀態，可測試直接線上預約。");
-            }
-        });
-    }
-
     $("#logout").addEventListener("click", () => {
         try {
             sessionStorage.removeItem("cafehunter.customerAccount");
