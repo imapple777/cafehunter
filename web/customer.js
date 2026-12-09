@@ -41,7 +41,6 @@
     let currentCafe = null, currentTicket = null;
     let pendingBookingId = null;
 
-    // 暫存未按下「搜尋店家」前的篩選條件，與已套用的篩選條件
     const draftTags = new Set();
     let appliedQuery = "";
     let appliedOnlyAvailable = false;
@@ -103,7 +102,7 @@
     }
     const seats = (cafe) => db.stores[cafe.id].available;
     const capacity = (cafe) => db.stores[cafe.id].capacity;
-    const waitingCount = (cafe) => db.stores[cafe.id].records.filter((r) => r.status === "waiting").length;
+    const waitingCount = (cafe) => db.stores[cafe.id]?.records?.filter((r) => r.status === "waiting").length || 0;
     const activeBookingFor = (cafe) => state.bookings.find((b) => b.cafeId === cafe.id && (b.status === "waiting" || b.status === "reserved"));
 
     function element(tag, className, text) {
@@ -220,33 +219,60 @@
 
         const count = seats(cafe);
         const booking = activeBookingFor(cafe);
+        const isFull = count === 0;
+
         $("#detail-available").textContent = count;
         $("#detail-total").textContent = capacity(cafe);
         $("#detail-ahead").textContent = booking && booking.status === "waiting" ? booking.ahead : waitingCount(cafe);
 
-        const isFull = count === 0;
-        $("#detail-seat-message").textContent = isFull
-            ? "目前店內已客滿，可於下方登記線上候位。"
-            : `目前店內尚有 ${count} 席空位，可直接線上預約入座。`;
+        const queueStatEl = $("#detail-ahead").closest(".queue-stat");
+        if (queueStatEl) queueStatEl.hidden = !isFull && waitingCount(cafe) === 0;
 
-        $("#join-form").hidden = !!booking;
-        $("#existing-ticket").hidden = !booking;
+        const existingLink = $("#existing-ticket");
+        const joinForm = $("#join-form");
+
         if (booking) {
-            $("#existing-ticket").href = `#queue/${booking.id}`;
-            $("#existing-ticket").textContent = booking.status === "reserved" ? "查看我的預約憑證 →" : "查看我的候位進度 →";
+            // 已有進行中的候位或預約紀錄
+            $("#detail-seat-message").textContent = booking.status === "waiting"
+                ? `您目前已加入線上候位，前方還有 ${booking.ahead} 組等候。`
+                : "店內已為您保留座位，請於時段內抵達現場。";
+            joinForm.hidden = true;
+            existingLink.hidden = false;
+            existingLink.href = `#queue/${booking.id}`;
+            existingLink.removeAttribute("target");
+            existingLink.removeAttribute("rel");
+            existingLink.textContent = booking.status === "reserved" ? "查看我的預約憑證 →" : "查看我的候位進度 →";
+            return;
         }
 
-        $("#join-form-title").textContent = isFull ? "登記線上候位" : "線上預約座位";
-        $("#join-button").textContent = isFull ? "送出線上候位" : "立即預約座位";
+        if (!isFull) {
+            // 有空位：不扣位、不提供預約表單，引導直接前往現場
+            $("#detail-seat-message").textContent = `目前店內尚有 ${count} 席空位，無需預約即可直接前往入座（現場座位依實際到店為準）。`;
+            joinForm.hidden = true;
+            existingLink.hidden = false;
+            existingLink.href = cafe.mapsUrl;
+            existingLink.target = "_blank";
+            existingLink.rel = "noopener noreferrer";
+            existingLink.textContent = "立即前往（開啟 Google Maps 導航）→";
+            return;
+        }
 
-        const maxAllowed = isFull ? capacity(cafe) : count;
+        // 已客滿：開放線上候位表單
+        $("#detail-seat-message").textContent = "目前店內已客滿，可於下方登記線上候位抽號排隊。";
+        existingLink.hidden = true;
+        existingLink.removeAttribute("target");
+        existingLink.removeAttribute("rel");
+        joinForm.hidden = false;
+
+        $("#join-form-title").textContent = "登記線上候位";
+        $("#join-button").textContent = "送出線上候位";
+
+        const maxAllowed = capacity(cafe);
         $("#contact-name").value = state.profile.name;
         $("#contact-phone").value = state.profile.phone;
         $("#party-size").max = maxAllowed;
         if (Number($("#party-size").value) > maxAllowed) $("#party-size").value = Math.max(1, maxAllowed);
-        $("#party-hint").textContent = isFull
-            ? `此店共 ${capacity(cafe)} 席，單組最多可登記 ${capacity(cafe)} 位。`
-            : `目前剩餘 ${count} 席空位，單組最多可預約 ${count} 位。`;
+        $("#party-hint").textContent = `此店共 ${maxAllowed} 席，單組最多可登記 ${maxAllowed} 位。`;
         $("#join-button").disabled = !storageReady;
         validateParty();
     }
@@ -255,10 +281,9 @@
         if (!currentCafe) return false;
         const input = $("#party-size");
         const size = Number(input.value);
-        const count = seats(currentCafe);
-        const maxAllowed = count === 0 ? capacity(currentCafe) : count;
+        const maxAllowed = capacity(currentCafe);
         const message = !Number.isInteger(size) || size < 1 ? "請輸入至少 1 位的整數人數。"
-            : size > maxAllowed ? (count === 0 ? `登記人數超過店家總座位（${maxAllowed} 席），請調整人數。` : `登記人數超過目前剩餘空位（${maxAllowed} 席），請調整人數。`) : "";
+            : size > maxAllowed ? `登記人數超過店家總座位（${maxAllowed} 席），請調整人數。` : "";
         $("#party-error").textContent = message;
         input.setCustomValidity(message);
         input.setAttribute("aria-invalid", Boolean(message));
@@ -275,11 +300,12 @@
         else if (booking.status === "completed") badgeText = "已入座完成";
         else if (booking.status === "cancelled") badgeText = "已取消";
 
+        const aheadCount = waitingCount({ id: booking.cafeId });
         const badge = element("span", `ticket-badge${booking.status === "reserved" ? " is-reserved" : ""}`, badgeText);
         const subText = booking.status === "waiting"
             ? `${booking.partySize} 位 · 前方還有 ${booking.ahead} 組 · 單號 ${booking.id}`
             : booking.status === "reserved"
-                ? `${booking.partySize} 位 · 已為您保留座位 · 單號 ${booking.id}`
+                ? `${booking.partySize} 位 · 已保留座位（前方 ${aheadCount} 組）· 單號 ${booking.id}`
                 : `${booking.partySize} 位 · ${dateFormat.format(new Date(booking.joinedAt))} · 單號 ${booking.id}`;
 
         info.append(badge, element("h3", null, cafe ? cafe.name : "咖啡廳"), element("p", "muted", subText));
@@ -327,7 +353,7 @@
             : booking.status === "completed"
                 ? "店家已完成帶位，祝你用餐愉快。"
                 : booking.status === "cancelled"
-                    ? "您已取消此筆預約／候位紀錄。"
+                    ? "您已取消此筆候位紀錄。"
                     : booking.contacted
                         ? "店家已標記聯絡，請留意電話並準備入座。"
                         : "請保持電話暢通，等候店家通知入座。";
@@ -337,8 +363,9 @@
             numBox.hidden = false;
             numBox.innerHTML = `前方還有 <strong id="ticket-ahead">${booking.ahead}</strong> 組等候`;
         } else if (isReserved) {
+            const aheadCount = waitingCount(cafe);
             numBox.hidden = false;
-            numBox.innerHTML = `已保留 <strong>${booking.partySize}</strong> 席座位`;
+            numBox.innerHTML = `已保留 <strong>${booking.partySize}</strong> 席座位 · 前方目前 <strong>${aheadCount}</strong> 組`;
         } else {
             numBox.hidden = true;
         }
@@ -357,32 +384,6 @@
         }
         $("#ticket-detail").href = `#cafe/${cafe.id}`;
         $("#cancel-booking").disabled = !storageReady;
-    }
-
-    // 有空位時直接預約（扣減座位數並建立 reserved 紀錄）
-    function reserveSeats(cafeId, partySize, contactName, contactPhone) {
-        const currentStore = db.stores[cafeId];
-        if (!currentStore || currentStore.available < partySize) {
-            throw new Error("目前空位不足，請重新確認座位數。");
-        }
-        const raw = JSON.parse(localStorage.getItem(key));
-        const store = raw.stores[cafeId];
-        store.available = Math.max(0, store.available - partySize);
-        const ticketId = `R${String(Date.now()).slice(-5)}`;
-        const record = {
-            id: ticketId,
-            account,
-            cafeId,
-            partySize,
-            name: contactName || state.profile.name,
-            phone: contactPhone || state.profile.phone,
-            status: "reserved",
-            contacted: false,
-            joinedAt: Date.now()
-        };
-        store.records.push(record);
-        localStorage.setItem(key, JSON.stringify(raw));
-        return record;
     }
 
     const views = ["discover", "favorites", "detail", "bookings", "ticket", "profile", "not-found"];
@@ -406,7 +407,7 @@
             const active = a.getAttribute("href") === `#${target}`;
             if (active) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
         });
-        const titles = { discover: "探索附近咖啡廳", favorites: "我的最愛", bookings: "我的候位與預約", ticket: "預約與候位憑證", profile: "會員資料" };
+        const titles = { discover: "探索附近咖啡廳", favorites: "我的最愛", bookings: "我的候位", ticket: "候位憑證", profile: "會員資料" };
         document.title = `${view === "detail" ? currentCafe.name : (titles[view] || "找不到頁面")}｜Café Hunter`;
     }
 
@@ -444,29 +445,25 @@
         event.preventDefault();
         if (!currentCafe || !validateParty()) return;
         const cafe = currentCafe;
+        if (seats(cafe) > 0) {
+            renderDetail(cafe);
+            notify("目前店內尚有空位，可直接前往入座！");
+            return;
+        }
         const partySize = Number($("#party-size").value);
-        const contactName = $("#contact-name").value.trim() || state.profile.name;
-        const contactPhone = $("#contact-phone").value.trim() || state.profile.phone;
-        const isFull = seats(cafe) === 0;
         let booking;
 
         const ok = commit(() => {
-            if (isFull) {
-                booking = demo.join(account, cafe.id, partySize);
-            } else {
-                booking = reserveSeats(cafe.id, partySize, contactName, contactPhone);
-            }
+            booking = demo.join(account, cafe.id, partySize);
         });
 
         if (ok && booking) {
             pendingBookingId = booking.id;
             renderDetail(cafe);
-            notify(isFull ? "線上候位已送出！" : "線上座位預約成功！");
+            notify("線上候位已送出！");
             const modal = $("#booking-confirm-modal");
-            $("#modal-title").textContent = isFull ? "已加入線上候位！" : "已成功預約座位！";
-            $("#modal-desc").textContent = isFull
-                ? `您已成功登記「${cafe.name}」${partySize} 位候位（單號 ${booking.id}），是否立即前往「我的候位」查看排隊進度？`
-                : `已為您在「${cafe.name}」保留 ${partySize} 席座位（單號 ${booking.id}），是否立即前往「我的候位」查看憑證？`;
+            $("#modal-title").textContent = "已加入線上候位！";
+            $("#modal-desc").textContent = `您已成功登記「${cafe.name}」${partySize} 位候位（單號 ${booking.id}），前方目前有 ${booking.ahead} 組等候，是否立即前往「我的候位」查看進度？`;
             if (typeof modal.showModal === "function") modal.showModal();
             else window.location.hash = `#queue/${booking.id}`;
         }
@@ -484,7 +481,7 @@
         event.preventDefault();
         const profile = { name: $("#member-name").value.trim(), phone: $("#member-phone").value.trim() };
         if (!profile.name || profile.name.length > 40 || !/^09\d{8}$/.test(profile.phone)) { notify("請輸入姓名（最多 40 字）及 09 開頭的 10 碼手機號碼。", true); return; }
-        if (commit(() => demo.setProfile(account, profile))) notify("會員資料已儲存，下次登記候位或預約時將自動帶入。");
+        if (commit(() => demo.setProfile(account, profile))) notify("會員資料已儲存，下次登記候位時將自動帶入。");
     });
 
     $("#cancel-booking").addEventListener("click", () => {
@@ -503,7 +500,7 @@
             }
         });
         if (ok) {
-            notify("已取消這筆登記。");
+            notify("已取消這筆候位。");
             window.location.hash = "#bookings";
         }
     });
