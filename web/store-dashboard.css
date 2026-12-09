@@ -136,3 +136,14 @@ dialog h2 { margin: 0 0 .5rem; font-size: 1.25rem; }
         min-height: 1.95rem !important;
     }
 }
+/* 隱藏數字輸入框預設的上下小箭頭，只保留自訂的 - / + 按鈕 */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+input[type="number"] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
