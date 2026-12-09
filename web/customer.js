@@ -232,7 +232,6 @@
         const joinForm = $("#join-form");
 
         if (booking) {
-            // 已有進行中的候位或預約紀錄
             $("#detail-seat-message").textContent = booking.status === "waiting"
                 ? `您目前已加入線上候位，前方還有 ${booking.ahead} 組等候。`
                 : "店內已為您保留座位，請於時段內抵達現場。";
@@ -246,7 +245,6 @@
         }
 
         if (!isFull) {
-            // 有空位：不扣位、不提供預約表單，引導直接前往現場
             $("#detail-seat-message").textContent = `目前店內尚有 ${count} 席空位，無需預約即可直接前往入座（現場座位依實際到店為準）。`;
             joinForm.hidden = true;
             existingLink.hidden = false;
@@ -257,7 +255,6 @@
             return;
         }
 
-        // 已客滿：開放線上候位表單
         $("#detail-seat-message").textContent = "目前店內已客滿，可於下方登記線上候位抽號排隊。";
         existingLink.hidden = true;
         existingLink.removeAttribute("target");
@@ -277,6 +274,16 @@
         validateParty();
     }
 
+    function updateStepperButtons() {
+        if (!currentCafe) return;
+        const size = Number($("#party-size").value) || 1;
+        const maxAllowed = capacity(currentCafe);
+        const minusBtn = $("#party-minus");
+        const plusBtn = $("#party-plus");
+        if (minusBtn) minusBtn.disabled = size <= 1;
+        if (plusBtn) plusBtn.disabled = size >= maxAllowed;
+    }
+
     function validateParty() {
         if (!currentCafe) return false;
         const input = $("#party-size");
@@ -287,6 +294,7 @@
         $("#party-error").textContent = message;
         input.setCustomValidity(message);
         input.setAttribute("aria-invalid", Boolean(message));
+        updateStepperButtons();
         return !message;
     }
 
@@ -441,6 +449,23 @@
     });
 
     $("#party-size").addEventListener("input", validateParty);
+    if ($("#party-minus")) {
+        $("#party-minus").addEventListener("click", () => {
+            const current = Math.floor(Number($("#party-size").value)) || 1;
+            $("#party-size").value = Math.max(1, current - 1);
+            validateParty();
+        });
+    }
+    if ($("#party-plus")) {
+        $("#party-plus").addEventListener("click", () => {
+            if (!currentCafe) return;
+            const maxAllowed = capacity(currentCafe);
+            const current = Math.floor(Number($("#party-size").value)) || 1;
+            $("#party-size").value = Math.min(maxAllowed, current + 1);
+            validateParty();
+        });
+    }
+
     $("#join-form").addEventListener("submit", (event) => {
         event.preventDefault();
         if (!currentCafe || !validateParty()) return;
@@ -480,9 +505,23 @@
     $("#profile-form").addEventListener("submit", (event) => {
         event.preventDefault();
         const profile = { name: $("#member-name").value.trim(), phone: $("#member-phone").value.trim() };
-        if (!profile.name || profile.name.length > 40 || !/^09\d{8}$/.test(profile.phone)) { notify("請輸入姓名（最多 40 字）及 09 開頭的 10 碼手機號碼。", true); return; }
-        if (commit(() => demo.setProfile(account, profile))) notify("會員資料已儲存，下次登記候位時將自動帶入。");
+        if (!profile.name || profile.name.length > 40 || !/^09\d{8}$/.test(profile.phone)) {
+            notify("請輸入姓名（最多 40 字）及 09 開頭的 10 碼手機號碼。", true);
+            return;
+        }
+        if (commit(() => demo.setProfile(account, profile))) {
+            notify("會員資料已儲存，下次登記候位時將自動帶入。");
+            const profileModal = $("#profile-saved-modal");
+            if (profileModal && typeof profileModal.showModal === "function") {
+                profileModal.showModal();
+            }
+        }
     });
+    if ($("#profile-modal-ok-btn")) {
+        $("#profile-modal-ok-btn").addEventListener("click", () => {
+            $("#profile-saved-modal").close();
+        });
+    }
 
     $("#cancel-booking").addEventListener("click", () => {
         if (!currentTicket) return;
