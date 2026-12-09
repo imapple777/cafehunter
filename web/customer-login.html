@@ -1,38 +1,162 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>顧客登入｜Café Hunter</title>
-    <link rel="stylesheet" href="styles.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>顧客登入｜Café Hunter</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #ece3d5;
+      color: #2b2118;
+      font-family: "Noto Sans TC", -apple-system, BlinkMacSystemFont, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 24px 16px;
+      box-sizing: border-box;
+    }
+    .login-wrap {
+      width: 100%;
+      max-width: 440px;
+      background: #f6efe4;
+      border: 1px solid #dfd3c3;
+      border-radius: 20px;
+      padding: 32px 28px;
+      box-shadow: 0 12px 30px rgba(43, 33, 24, 0.08);
+      box-sizing: border-box;
+    }
+    .back-link {
+      display: inline-block;
+      color: #7c5838;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 18px;
+    }
+    .back-link:hover {
+      text-decoration: underline;
+    }
+    h1 {
+      margin: 0 0 10px;
+      font-size: 30px;
+      font-weight: 800;
+      color: #261c14;
+      letter-spacing: -0.02em;
+    }
+    .subtitle {
+      margin: 0 0 26px;
+      font-size: 15px;
+      line-height: 1.6;
+      color: #5c4d3e;
+    }
+    .field {
+      margin-bottom: 18px;
+    }
+    .field label {
+      display: block;
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: #2b2118;
+    }
+    .field input {
+      width: 100%;
+      padding: 13px 14px;
+      border: 1.5px solid #d5c7b4;
+      border-radius: 12px;
+      background: #fbf8f3;
+      font-size: 15px;
+      color: #2b2118;
+      box-sizing: border-box;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .field input:focus {
+      border-color: #6b4423;
+      background: #ffffff;
+    }
+    .error-msg {
+      display: none;
+      margin-bottom: 14px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #fdecea;
+      color: #b42318;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .submit-btn {
+      width: 100%;
+      margin-top: 6px;
+      padding: 14px 18px;
+      border: none;
+      border-radius: 12px;
+      background: #613d20;
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.05s;
+    }
+    .submit-btn:hover {
+      background: #4e3018;
+    }
+    .submit-btn:active {
+      transform: scale(0.99);
+    }
+  </style>
 </head>
 <body>
-    <main class="card">
-        <a class="back" href="index.html">← 返回系統入口</a>
-        <div class="brand">
-            <h1>Café Hunter</h1>
-            <p class="subtitle">探索最適合你的不限時咖啡廳，即時查詢空位與線上抽號候位。</p>
-        </div>
+  <main class="login-wrap">
+    <a class="back-link" href="index.html">← 返回系統入口</a>
+    <h1>Café Hunter</h1>
+    <p class="subtitle">探索最適合你的不限時咖啡廳，即時查詢空位與線上抽號候位。</p>
 
-        <form id="login-form" novalidate>
-            <label for="account">會員帳號</label>
-            <input id="account" name="account" type="text" autocomplete="username" placeholder="請輸入帳號或會員編號" required>
+    <form id="customerLoginForm" novalidate>
+      <div class="field">
+        <label for="accountInput">會員帳號</label>
+        <input id="accountInput" type="text" placeholder="請輸入帳號或會員編號" autocomplete="username" required />
+      </div>
 
-            <label for="password">密碼</label>
-            <input id="password" name="password" type="password" autocomplete="current-password" placeholder="請輸入密碼" required>
+      <div class="field">
+        <label for="passwordInput">密碼</label>
+        <input id="passwordInput" type="password" placeholder="請輸入密碼" autocomplete="current-password" required />
+      </div>
 
-            <p id="message" class="message" role="alert" aria-live="polite"></p>
-            <button type="submit">登入探索咖啡廳</button>
-        </form>
+      <div id="loginError" class="error-msg">請輸入會員帳號與密碼。</div>
 
-        <section class="demo" aria-label="快速登入選項">
-            <h2>快速體驗帳號</h2>
-            <p class="demo-note">點擊下方帳號可一鍵帶入並登入：</p>
-            <ul id="demo-accounts" class="demo-list"></ul>
-        </section>
-    </main>
-    <script src="cafe-catalog.js"></script>
-    <script src="demo-data.js"></script>
-    <script src="login-preview.js"></script>
+      <button type="submit" class="submit-btn">登入探索咖啡廳</button>
+    </form>
+  </main>
+
+  <script src="demo-data.js"></script>
+  <script>
+    const form = document.getElementById("customerLoginForm");
+    const accountInput = document.getElementById("accountInput");
+    const passwordInput = document.getElementById("passwordInput");
+    const loginError = document.getElementById("loginError");
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const rawAccount = accountInput.value.trim();
+      const password = passwordInput.value.trim();
+
+      if (!rawAccount || !password) {
+        loginError.style.display = "block";
+        return;
+      }
+      loginError.style.display = "none";
+
+      const account = rawAccount.toLowerCase();
+      try {
+        sessionStorage.setItem("cafehunter_customer_account", account);
+      } catch (_) {}
+
+      window.location.href = `customer.html?user=${encodeURIComponent(account)}`;
+    });
+  </script>
 </body>
 </html>
