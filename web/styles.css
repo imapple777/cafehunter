@@ -1,0 +1,125 @@
+:root {
+    color-scheme: light;
+    font-family: "Microsoft JhengHei", "PingFang TC", system-ui, sans-serif;
+    color: #2d211a;
+    background: #f0e8dd;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    min-height: 100vh;
+    margin: 0;
+    padding: clamp(1rem, 5vw, 4rem);
+    display: grid;
+    place-items: center;
+}
+
+.shell {
+    display: grid;
+    grid-template-columns: 0.9fr 1.1fr;
+    width: min(100%, 58rem);
+    min-height: 33rem;
+    border-radius: 1.5rem;
+    overflow: hidden;
+    background: #fffcf7;
+    box-shadow: 0 1.5rem 4rem #4c33261a;
+}
+
+.brand-panel {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 2.5rem;
+    padding: clamp(2rem, 5vw, 3.5rem);
+    color: #fff4e5;
+    background: radial-gradient(ellipse at top right, #76442d, #362217 67%);
+}
+
+.cup {
+    width: 2.3rem;
+    height: 1.65rem;
+    border: 2px solid #e7bd91;
+    border-radius: 0.18rem 0.18rem 0.85rem 0.85rem;
+    position: relative;
+}
+
+.cup::after {
+    content: "";
+    position: absolute;
+    top: 0.12rem;
+    left: 100%;
+    width: 0.65rem;
+    height: 0.7rem;
+    border: 2px solid #e7bd91;
+    border-left: 0;
+    border-radius: 0 0.6rem 0.6rem 0;
+}
+
+.wordmark {
+    margin: 0;
+    font: 400 clamp(3.5rem, 8vw, 6.6rem)/0.88 Georgia, serif;
+    letter-spacing: -0.06em;
+}
+
+.brand-description { margin: 1.3rem 0 0; color: #f0cfab; }
+
+.content {
+    align-self: center;
+    padding: clamp(1.5rem, 5vw, 3.5rem);
+}
+
+h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.35rem); }
+.intro { margin: 0.65rem 0 1.6rem; color: #6d5545; }
+.roles { display: grid; gap: 0.85rem; }
+#store-options { max-height: 32rem; overflow-y: auto; padding: .25rem; }
+.reset-button { margin-top: 1rem; background: #f0e8dd; color: #633c27; border: 1px solid #bdab9c; }
+.reset-button:hover:enabled { background: #e5d7c7; }
+.header-actions { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+
+.role-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    min-height: 4.5rem;
+    padding: 1rem 1.2rem;
+    border: 1px solid #ddcbbb;
+    border-radius: 0.8rem;
+    color: #3b2a1f;
+    background: #f8f0e5;
+    text-decoration: none;
+    font-size: 1.12rem;
+}
+
+.role-card:hover { background: #f0e1d0; border-color: #a7714f; }
+.role-card span { color: #7b452b; }
+.back { display: inline-block; margin-bottom: 1.3rem; color: #74462f; }
+
+form { display: grid; gap: 0.55rem; }
+label { font-weight: 650; }
+
+input, button {
+    width: 100%;
+    min-height: 2.85rem;
+    padding: 0.65rem 0.85rem;
+    border-radius: 0.55rem;
+    font: inherit;
+}
+
+input { border: 1px solid #bdab9c; background: white; color: inherit; margin-bottom: 0.45rem; }
+button { border: 0; background: #633c27; color: #fff8ed; font-weight: 700; cursor: pointer; }
+button:hover:enabled { background: #4c2e1e; }
+button:disabled { opacity: 0.55; cursor: default; }
+.status { min-height: 1.5em; margin: 0.25rem 0 0; color: #5a4231; }
+:focus-visible { outline: 3px solid #9c522d; outline-offset: 3px; }
+
+@media (max-width: 40rem) {
+    .shell { grid-template-columns: 1fr; }
+    .brand-panel { gap: 1rem; padding: 1.5rem; }
+    .wordmark { font-size: clamp(2.75rem, 10vw, 4rem); line-height: 1; }
+    .wordmark br { display: none; }
+    .wordmark { letter-spacing: -0.045em; }
+    .brand-description { margin-top: 0.55rem; }
+}

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>店家候位管理｜Café Hunter</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="store-dashboard.css">
+</head>
+<body class="dashboard-body">
+    <header class="topbar">
+        <a class="dashboard-brand" href="index.html">Café Hunter<span>智慧咖啡廳探店與候位系統</span></a>
+        <div class="header-actions">
+            <a class="text-button" href="customer-login.html">切換顧客端</a>
+            <button id="logout" class="text-button" type="button">登出工作台</button>
+        </div>
+    </header>
+
+    <main class="dashboard">
+        <div class="page-heading">
+            <div>
+                <p class="eyebrow">STORE WORKSPACE</p>
+                <div class="title-status-row">
+                    <h1 id="store-name">店家候位管理</h1>
+                    <button id="toggle-open" class="status-switch is-open" type="button" aria-pressed="true">
+                        <span class="status-dot"></span>
+                        <span id="open-status-text">營業中・開放候位</span>
+                    </button>
+                </div>
+                <p class="intro">即時更新內用空位、店內特色標籤與現場／線上候位序列。</p>
+            </div>
+            <span id="preview-account" class="preview-badge">店家管理工作台</span>
+        </div>
+
+        <section class="metrics" aria-label="店內即時概況">
+            <article class="metric">
+                <span>目前候位組數</span>
+                <p><strong id="waiting-count">0</strong> 組</p>
+                <small id="waiting-people">共 0 位顧客</small>
+            </article>
+            <article class="metric">
+                <span>內用剩餘座位</span>
+                <p><strong id="available-count">0</strong> / <span id="capacity-count">0</span> 席</p>
+                <small id="seat-status">帶位前請確認實際可用桌位</small>
+            </article>
+            <article class="metric">
+                <span>今日已入座</span>
+                <p><strong id="completed-count">0</strong> 組</p>
+                <small>入座後自動扣除對應席位</small>
+            </article>
+        </section>
+
+        <section class="seat-panel" aria-labelledby="seat-heading">
+            <div>
+                <h2 id="seat-heading">座位管理</h2>
+                <p>點擊「- / +」可即時微調，或輸入數字後按「更新座位」。</p>
+            </div>
+            <form id="seat-form" novalidate>
+                <div class="stepper-group">
+                    <label for="capacity">總座位</label>
+                    <div class="stepper-box">
+                        <button type="button" class="stepper-btn" data-target="capacity" data-delta="-1" aria-label="減少總座位">-</button>
+                        <input id="capacity" type="number" min="1" max="500" required>
+                        <button type="button" class="stepper-btn" data-target="capacity" data-delta="1" aria-label="增加總座位">+</button>
+                    </div>
+                </div>
+                <div class="stepper-group">
+                    <label for="available">剩餘座位</label>
+                    <div class="stepper-box">
+                        <button type="button" class="stepper-btn" data-target="available" data-delta="-1" aria-label="減少剩餘座位">-</button>
+                        <input id="available" type="number" min="0" max="500" required>
+                        <button type="button" class="stepper-btn" data-target="available" data-delta="1" aria-label="增加剩餘座位">+</button>
+                    </div>
+                </div>
+                <button class="primary-coffee-btn" type="submit">更新座位</button>
+            </form>
+        </section>
+
+        <section class="tag-panel" aria-labelledby="tag-heading">
+            <div class="tag-panel-header">
+                <div>
+                    <h2 id="tag-heading">店內特色與服務標籤</h2>
+                    <p>點擊標籤即可即時切換亮起／取消，設定會同步套用至顧客端店家資訊。</p>
+                </div>
+                <span id="active-tag-count" class="tag-count-hint">已啟用 0 項標籤</span>
+            </div>
+            <div id="store-tags-list" class="tag-toggle-grid" role="group" aria-label="店內特色標籤切換"></div>
+        </section>
+
+        <p id="feedback" class="feedback" role="status" aria-live="polite"></p>
+
+        <section class="queue-panel" aria-labelledby="queue-heading">
+            <div class="queue-heading">
+                <div>
+                    <h2 id="queue-heading">候位名單</h2>
+                    <p>依加入時間排序，最早候位的顧客顯示在前。</p>
+                </div>
+                <div class="queue-tools">
+                    <label class="sr-only" for="search">搜尋顧客</label>
+                    <input id="search" type="search" placeholder="搜尋姓名、電話或編號">
+                    <button id="open-walkin" class="primary-coffee-btn" type="button">+ 新增現場候位</button>
+                </div>
+            </div>
+
+            <div class="view-switch" role="group" aria-label="切換候位列表狀態">
+                <button id="waiting-tab" type="button" aria-pressed="true">候位中的顧客 <span id="waiting-badge">0</span></button>
+                <button id="completed-tab" type="button" aria-pressed="false">已完成的候位 <span id="completed-badge">0</span></button>
+            </div>
+
+            <div class="table-scroll">
+                <table>
+                    <caption id="list-caption" class="sr-only">候位中的顧客</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">候位編號</th>
+                            <th scope="col">顧客資訊</th>
+                            <th scope="col">人數</th>
+                            <th scope="col">加入時間</th>
+                            <th id="status-heading" scope="col">候位狀態</th>
+                            <th scope="col">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="queue-rows"></tbody>
+                </table>
+            </div>
+            <p id="empty-state" class="empty-state" hidden>目前沒有候位中的顧客。</p>
+        </section>
+
+        <footer class="dashboard-footer">
+            <span id="footer-store">Café Hunter 店家工作台</span>
+            <span>點擊電話連結可開啟裝置撥號程式。</span>
+        </footer>
+    </main>
+
+    <!-- 確認已入座彈窗 -->
+    <dialog id="seat-dialog" aria-labelledby="seat-dialog-title">
+        <form method="dialog">
+            <h2 id="seat-dialog-title">確認顧客已入座？</h2>
+            <p id="seat-summary" class="dialog-sub"></p>
+            <div class="dialog-actions">
+                <button value="cancel" class="secondary-button" type="submit">取消</button>
+                <button value="confirm" class="primary-coffee-btn" type="submit">確認已入座</button>
+            </div>
+        </form>
+    </dialog>
+
+    <!-- 新增現場候位 (Walk-in) 彈窗 -->
+    <dialog id="walkin-dialog" aria-labelledby="walkin-dialog-title">
+        <form id="walkin-form" novalidate>
+            <h2 id="walkin-dialog-title">新增現場候位（Walk-in）</h2>
+            <p class="dialog-sub">快速登記現場散客，納入同一排隊序列統一叫號。</p>
+            <div class="dialog-field">
+                <label for="walkin-name">顧客稱呼 / 姓氏</label>
+                <input id="walkin-name" type="text" placeholder="例如：陳小姐、王先生" required>
+            </div>
+            <div class="dialog-field">
+                <label for="walkin-size">用餐人數</label>
+                <input id="walkin-size" type="number" min="1" max="50" value="2" required>
+            </div>
+            <div class="dialog-field">
+                <label for="walkin-phone">聯絡電話（選填）</label>
+                <input id="walkin-phone" type="tel" placeholder="現場等待可留空">
+            </div>
+            <div class="dialog-actions">
+                <button id="cancel-walkin" class="secondary-button" type="button">取消</button>
+                <button class="primary-coffee-btn" type="submit">加入候位序列</button>
+            </div>
+        </form>
+    </dialog>
+
+    <script src="cafe-catalog.js"></script>
+    <script src="demo-data.js"></script>
+    <script src="store-dashboard.js"></script>
+</body>
+</html>

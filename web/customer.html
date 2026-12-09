@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>探索附近咖啡廳｜Café Hunter</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="customer.css">
+</head>
+<body class="customer-body">
+    <header class="customer-header">
+        <a class="brand" href="#discover">Café Hunter<span>留一點時間，給喜歡的生活</span></a>
+        <nav aria-label="顧客主要導覽">
+            <a href="#discover" aria-current="page">探索店家</a>
+            <a href="#bookings">我的候位</a>
+            <a href="#profile">會員資料</a>
+            <button id="logout" class="quiet" type="button">登出</button>
+        </nav>
+    </header>
+
+    <main class="customer-main">
+        <p id="feedback" role="status" aria-live="polite"></p>
+
+        <!-- 探索附近咖啡廳 -->
+        <section id="discover-view" aria-labelledby="discover-heading">
+            <div class="hero">
+                <p class="eyebrow">AROUND THE CORNER</p>
+                <h1 id="discover-heading" tabindex="-1">探索適合你的不限時咖啡廳</h1>
+                <p>依店名、地區與風格標籤篩選，即時查詢座位現況與線上抽號候位。</p>
+                <form id="search-form" role="search">
+                    <label class="sr-only" for="search">搜尋店名或地區</label>
+                    <input id="search" type="search" placeholder="搜尋店名、路名或行政區...">
+                    <button type="submit">搜尋店家</button>
+                </form>
+            </div>
+
+            <div class="filter-heading">
+                <h2>今天喜歡什麼風格？</h2>
+                <button id="clear-filters" class="quiet" type="button">清除條件</button>
+            </div>
+            <div id="tags" class="tags" role="group" aria-label="風格標籤篩選"></div>
+            <p class="muted filter-hint">可複選多個風格，僅會篩選出「同時符合所有已選風格」的店家。</p>
+
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">CURATED LIST</p>
+                    <h2>店家清單</h2>
+                </div>
+                <span id="result-count" class="muted"></span>
+            </div>
+
+            <div id="cafe-list" class="cafe-grid"></div>
+            <div id="search-empty" class="empty" hidden>
+                <p>找不到符合條件的咖啡廳，試著清除部分標籤或更換關鍵字。</p>
+                <button class="quiet" type="button" data-action="clear">顯示全部店家</button>
+            </div>
+        </section>
+
+        <!-- 店家詳情與候位 -->
+        <section id="detail-view" aria-labelledby="detail-name" hidden>
+            <a class="back-link" href="#discover">← 返回店家清單</a>
+            <div id="detail-banner" class="detail-banner">
+                <span id="detail-art"></span>
+            </div>
+
+            <div class="detail-layout">
+                <div>
+                    <h1 id="detail-name" tabindex="-1"></h1>
+                    <p id="detail-location" class="muted"></p>
+                    <p class="maps-link">
+                        <a id="detail-maps" target="_blank" rel="noopener noreferrer">在 Google Maps 開啟位置 →</a>
+                    </p>
+                    <div id="detail-tags" class="tags"></div>
+                    <p id="detail-description" class="description"></p>
+
+                    <dl class="store-info">
+                        <dt>營業時間</dt>
+                        <dd id="detail-hours"></dd>
+                        <dt>內用座位</dt>
+                        <dd id="detail-capacity"></dd>
+                    </dl>
+                </div>
+
+                <aside class="seat-card" aria-labelledby="seat-heading">
+                    <p class="eyebrow">REAL-TIME SEATS</p>
+                    <h2 id="seat-heading">即時座位與候位</h2>
+                    <div class="seat-number">
+                        <strong id="detail-available">0</strong>
+                        <span>席空位 / 共 <span id="detail-total">0</span> 席</span>
+                    </div>
+                    <p id="detail-seat-message" class="muted"></p>
+                    <div class="queue-stat">目前前方等候 <strong id="detail-ahead">0</strong> 組</div>
+
+                    <a id="existing-ticket" class="primary-link" href="#bookings" hidden>查看我的候位進度 →</a>
+
+                    <form id="join-form" novalidate>
+                        <h3>登記線上候位</h3>
+                        <label for="party-size">用餐人數</label>
+                        <input id="party-size" type="number" min="1" max="24" value="2" required>
+                        <p id="party-hint" class="form-note muted"></p>
+                        <p id="party-error" class="field-error" role="alert"></p>
+
+                        <label for="contact-name">聯絡姓名</label>
+                        <input id="contact-name" type="text" required>
+
+                        <label for="contact-phone">聯絡電話</label>
+                        <input id="contact-phone" type="tel" required>
+
+                        <button id="join-button" type="submit">送出線上候位</button>
+                    </form>
+
+                    <div class="simulation">
+                        <p>測試狀態切換</p>
+                        <div>
+                            <button id="simulate-full" class="quiet" type="button">設為客滿</button>
+                            <button id="simulate-open" class="quiet" type="button">設為有空位</button>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+        </section>
+
+        <!-- 我的候位清單 -->
+        <section id="bookings-view" aria-labelledby="bookings-heading" hidden>
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">MY WAITLIST</p>
+                    <h1 id="bookings-heading" tabindex="-1">我的候位</h1>
+                </div>
+            </div>
+            <div id="booking-list" class="booking-list"></div>
+            <div id="bookings-empty" class="empty" hidden>
+                <p>目前沒有任何候位紀錄。</p>
+                <a class="primary-link" href="#discover">前往探索咖啡廳</a>
+            </div>
+        </section>
+
+        <!-- 候位號碼牌進度 -->
+        <section id="ticket-view" aria-labelledby="ticket-title" hidden>
+            <a class="back-link" href="#bookings">← 返回我的候位</a>
+            <article class="ticket">
+                <p id="ticket-cafe" class="eyebrow"></p>
+                <h1 id="ticket-title" tabindex="-1">已加入候位</h1>
+                <p id="ticket-message" class="muted"></p>
+                <div class="ticket-number">
+                    前方還有 <strong id="ticket-ahead">0</strong> 組等候
+                </div>
+                <dl id="ticket-info" class="store-info"></dl>
+                <a id="ticket-detail" class="primary-link" href="#discover">查看店家資訊</a>
+                <button id="cancel-booking" class="quiet" type="button">取消候位</button>
+            </article>
+        </section>
+
+        <!-- 會員資料 -->
+        <section id="profile-view" aria-labelledby="profile-heading" hidden>
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">MEMBER PROFILE</p>
+                    <h1 id="profile-heading" tabindex="-1">會員資料</h1>
+                </div>
+            </div>
+            <form id="profile-form" class="profile-card" novalidate>
+                <p id="profile-account" class="muted"></p>
+                <label for="member-name">預設聯絡姓名</label>
+                <input id="member-name" type="text" required>
+
+                <label for="member-phone">預設聯絡電話</label>
+                <input id="member-phone" type="tel" required>
+
+                <button type="submit">儲存會員資料</button>
+            </form>
+        </section>
+
+        <!-- 找不到頁面 -->
+        <section id="not-found-view" class="empty" hidden>
+            <h1 tabindex="-1">找不到這個頁面</h1>
+            <p>連結可能已失效，請返回首頁重新探索。</p>
+            <a class="primary-link" href="#discover">返回探索店家</a>
+        </section>
+    </main>
+
+    <footer class="customer-footer">
+        <span>Café Hunter・留一點時間，給喜歡的生活</span>
+        <span>智慧咖啡廳探店與候位系統</span>
+    </footer>
+
+    <script src="cafe-catalog.js"></script>
+    <script src="demo-data.js"></script>
+    <script src="customer.js"></script>
+</body>
+</html>

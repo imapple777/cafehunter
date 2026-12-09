@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>顧客登入｜Café Hunter</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <main class="card">
+        <a class="back" href="index.html">← 返回系統入口</a>
+        <div class="brand">
+            <h1>Café Hunter</h1>
+            <p class="subtitle">探索最適合你的不限時咖啡廳，即時查詢空位與線上抽號候位。</p>
+        </div>
+
+        <form id="login-form" novalidate>
+            <label for="account">會員帳號</label>
+            <input id="account" name="account" type="text" autocomplete="username" placeholder="請輸入帳號或會員編號" required>
+
+            <label for="password">密碼</label>
+            <input id="password" name="password" type="password" autocomplete="current-password" placeholder="請輸入密碼" required>
+
+            <p id="message" class="message" role="alert" aria-live="polite"></p>
+            <button type="submit">登入探索咖啡廳</button>
+        </form>
+
+        <section class="demo" aria-label="快速登入選項">
+            <h2>快速體驗帳號</h2>
+            <p class="demo-note">點擊下方帳號可一鍵帶入並登入：</p>
+            <ul id="demo-accounts" class="demo-list"></ul>
+        </section>
+    </main>
+    <script src="cafe-catalog.js"></script>
+    <script src="demo-data.js"></script>
+    <script src="login-preview.js"></script>
+</body>
+</html>

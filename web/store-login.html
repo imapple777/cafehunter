@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>店家登入｜Café Hunter</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="cafe-catalog.js" defer></script>
+    <script src="demo-data.js" defer></script>
+    <script src="demo-reset.js" defer></script>
+    <script src="store-select.js" defer></script>
+</head>
+<body>
+    <main class="shell">
+        <div class="brand-panel">
+            <div class="cup" aria-hidden="true"></div>
+            <div>
+                <p class="wordmark">Café<br> Hunter</p>
+                <p class="brand-description">咖啡廳智慧探店系統</p>
+            </div>
+        </div>
+        <section class="content" aria-labelledby="page-title">
+            <a class="back" href="index.html">← 選擇登入身分</a>
+            <h1 id="page-title">店家登入</h1>
+            <p class="intro">課堂展示模式：點選店家直接進入，無須帳號密碼。</p>
+            <div id="store-options" class="roles"></div>
+            <button id="reset-demo" type="button" class="reset-button">重置展示資料</button><p id="login-status" class="status" role="status"></p>
+            <p class="intro">請使用同一瀏覽器與同一網址開啟顧客端，候位資料會同步至對應店家。</p>
+        </section>
+    </main>
+</body>
+</html>
