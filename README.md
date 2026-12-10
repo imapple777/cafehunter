@@ -19,7 +19,7 @@ javac -encoding UTF-8 -d out src/cafehunter/CafeHunterApplication.java
 java -cp out cafehunter.CafeHunterApplication
 ```
 
-開啟 <http://127.0.0.1:8080>。停止伺服器按 Ctrl+C。修改 Java 的網址對應後，必須停止、重新編譯再啟動；只修改 HTML、CSS 或 JS 則重新整理即可。若埠被占用，可執行 `java -cp out cafehunter.CafeHunterApplication 8081`，兩端須一起改用 8081。
+開啟(https://imapple777.github.io/cafehunter/web/)
 
 ## 課堂展示流程
 
