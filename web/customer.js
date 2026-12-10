@@ -482,13 +482,17 @@
             booking = demo.join(account, cafe.id, partySize);
         });
 
-        if (ok && booking) {
+       if (ok && booking) {
             pendingBookingId = booking.id;
+            const latestBooking = state.bookings.find((b) => b.id === booking.id);
+            const aheadCount = latestBooking && typeof latestBooking.ahead === "number"
+                ? latestBooking.ahead
+                : Math.max(0, waitingCount(cafe) - 1);
             renderDetail(cafe);
             notify("線上候位已送出！");
             const modal = $("#booking-confirm-modal");
             $("#modal-title").textContent = "已加入線上候位！";
-            $("#modal-desc").textContent = `您已成功登記「${cafe.name}」${partySize} 位候位（單號 ${booking.id}），前方目前有 ${booking.ahead} 組等候，是否立即前往「我的候位」查看進度？`;
+            $("#modal-desc").textContent = `您已成功登記「${cafe.name}」${partySize} 位候位（單號 ${booking.id}），前方目前有 ${aheadCount} 組等候，是否立即前往「我的候位」查看進度？`;
             if (typeof modal.showModal === "function") modal.showModal();
             else window.location.hash = `#queue/${booking.id}`;
         }
