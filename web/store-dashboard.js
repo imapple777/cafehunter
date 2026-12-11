@@ -151,6 +151,7 @@
     }
 
     let state = readState();
+    let seatsDirty = false;
 
     function commit(action, message) {
         try {
@@ -220,8 +221,12 @@
         $("#waiting-count").textContent = $("#waiting-badge").textContent = waiting.length;
         $("#completed-count").textContent = $("#completed-badge").textContent = completed.length;
         $("#waiting-people").textContent = `共 ${waiting.reduce((sum, r) => sum + r.partySize, 0)} 位顧客`;
-        $("#available-count").textContent = $("#available").value = state.available;
-        $("#capacity-count").textContent = $("#capacity").value = state.capacity;
+        $("#available-count").textContent = state.available;
+        $("#capacity-count").textContent = state.capacity;
+        if (!seatsDirty) {
+            $("#available").value = state.available;
+            $("#capacity").value = state.capacity;
+        }
         $("#seat-status").textContent = state.available === 0 ? "目前客滿，請安排候位" : "帶位前請確認實際可用桌位";
         $("#waiting-tab").setAttribute("aria-pressed", view === "waiting");
         $("#completed-tab").setAttribute("aria-pressed", view === "completed");
@@ -306,12 +311,17 @@
         notify(`已更新標籤「#${tag}」。`);
     });
 
+    for (const selector of ["#capacity", "#available"]) {
+        $(selector).addEventListener("input", () => { seatsDirty = true; });
+    }
+
     document.querySelectorAll(".stepper-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
             const target = btn.dataset.target;
             const delta = Number(btn.dataset.delta);
             let nextCap = Number($("#capacity").value) || state.capacity;
-            let nextAvail = Number($("#available").value) || state.available;
+            let nextAvail = Number($("#available").value);
+            if (!Number.isFinite(nextAvail)) nextAvail = state.available;
 
             if (target === "capacity") {
                 nextCap = Math.min(500, Math.max(1, nextCap + delta));
@@ -319,7 +329,10 @@
             } else {
                 nextAvail = Math.min(nextCap, Math.max(0, nextAvail + delta));
             }
-            commit(() => safeSetSeats(nextCap, nextAvail), `座位已即時更新（剩餘 ${nextAvail} / 總共 ${nextCap} 席）。`);
+            $("#capacity").value = nextCap;
+            $("#available").value = nextAvail;
+            seatsDirty = true;
+            notify("座位尚未儲存，請按「更新座位」套用修改。");
         });
     });
 
@@ -336,7 +349,10 @@
             notify("剩餘座位須為 0 到總座位之間的整數，總座位須介於 1 到 500 席。", true);
             return;
         }
-        commit(() => safeSetSeats(capacity, available), "座位資訊已更新，顧客端也會同步顯示。");
+        commit(() => {
+            safeSetSeats(capacity, available);
+            seatsDirty = false;
+        }, "座位資訊已更新，顧客端也會同步顯示。");
     });
 
     function closeWalkinDialog() {
